@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { loginHref, safeNext } from "@/lib/safe-next";
 import { isGuardedPath } from "@/lib/guarded-routes";
 
@@ -9,6 +10,12 @@ describe("safeNext", () => {
     ["https://evil.example", "/"],
     ["//evil.example", "/"],
     ["/\\evil.example", "/"],
+    // browsers strip tab/newline, so these become //example.com
+    ["/\t/example.com", "/"],
+    ["/\n/example.com", "/"],
+    ["/\r//example.com", "/"],
+    ["/\u0000/example.com", "/"],
+    ["/\u007F/example.com", "/"],
     ["", "/"],
     [null, "/"],
   ])("%s -> %s", (input, expected) => {
